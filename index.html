@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💗 Forgiveness Quiz 💗</title>
+<style>
+* { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+body { 
+  background: linear-gradient(135deg, #ff758c, #ff7eb3); 
+  height: 100vh; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  overflow: hidden; 
+  position: relative; 
+}
+.container { width: 90%; max-width: 400px; z-index: 2; }
+.quiz-card { 
+  background: white; 
+  padding: 30px; 
+  border-radius: 20px; 
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2); 
+  animation: fadeIn 1s ease; 
+  position: relative; 
+  z-index: 2; 
+}
+.progress { width: 100%; height: 8px; background: #eee; border-radius: 10px; margin-bottom: 20px; }
+#progressBar { height: 100%; width: 0%; background: #ff5e7e; border-radius: 10px; transition: width 0.4s ease; }
+h2 { text-align: center; color: #333; margin-bottom: 25px; }
+.choices button { 
+  width: 100%; padding: 12px; margin: 8px 0; border: none; 
+  border-radius: 12px; background: #ff5e7e; color: white; font-size: 16px; 
+  cursor: pointer; transition: transform 0.2s, background 0.3s; 
+}
+.choices button:hover { background: #ff3f68; transform: scale(1.03); }
+
+.final { 
+  position: absolute; background: white; padding: 40px; border-radius: 25px; 
+  width: 90%; max-width: 500px; text-align: center; animation: pop 0.8s ease; z-index: 2; 
+}
+.final h1 { color: #ff3f68; margin-bottom: 15px; }
+.final p { color: #444; line-height: 1.6; margin-bottom: 10px; }
+.final button { 
+  margin-top: 20px; padding: 12px 25px; border: none; 
+  border-radius: 20px; background: #ff5e7e; color: white; font-size: 16px; cursor: pointer; 
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: 0 auto 20px;
+}
+.photo-grid img {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.photo-grid img:hover {
+  transform: scale(1.05);
+}
+
+/* Popup overlay */
+.popup-overlay {
+  position: fixed;
+  top:0; left:0;
+  width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  display: none;
+}
+.popup-overlay img {
+  max-width: 80%;
+  max-height: 80%;
+  border-radius: 15px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+.hidden { display: none; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.heart, .sunflower {
+  position: absolute;
+  animation: floatUp linear infinite;
+  opacity: 0.9;
+  pointer-events: none;
+  user-select: none;
+}
+.heart { color: #ff3f68; font-size: 1.5rem; }
+.sunflower { font-size: 1.5rem; }
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background music -->
+<audio id="bgMusic" src="audio/Palagi - TJ Monterde (Lyric Video) _ @dhorynmarimon.mp3" loop></audio>
+
+<div class="container">
+  <div class="quiz-card">
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+
+    <h2 id="question"></h2>
+
+    <div class="choices">
+      <button onclick="next()">Yes</button>
+      <button onclick="next()">Sometimes</button>
+      <button onclick="next()">I’m not sure</button>
+    </div>
+  </div>
+</div>
+
+<div id="finalMessage" class="final hidden">
+  <div class="photo-grid" id="photoGrid">
+    <img src="images/pic1.jpg" alt="Pic1">
+    <img src="images/pic2.jpg" alt="Pic2">
+    <img src="images/pic3.jpg" alt="Pic3">
+    <img src="images/pic4.jpg" alt="Pic4">
+    <img src="images/pic5.jpg" alt="Pic5">
+    <img src="images/pic6.jpg" alt="Pic6">
+    <img src="images/pic7.jpg" alt="Pic7">
+    <img src="images/pic8.jpg" alt="Pic8">
+    <img src="images/pic9.jpg" alt="Pic9">
+    <img src="images/pic10.jpg" alt="Pic10">
+    <img src="images/pic11.jpg" alt="Pic11">
+    <img src="images/pic12.jpg" alt="Pic12">
+  </div>
+
+  <h1>💔 I’m Sorry 💔</h1>
+  <p>I know I made mistakes. I hurt you when I shouldn’t have. This isn’t a perfect apology, but it’s honest.</p>
+  <p>If your heart still has space… I’m asking for your forgiveness and one more chance. Sorry my favorite person, I love you so much. 💗</p>
+  <button onclick="restart()">💗 Start Again</button>
+</div>
+
+<div class="popup-overlay" id="popupOverlay">
+  <img id="popupImg" src="" alt="Popup Image">
+</div>
+
+<script>
+const questions = [
+  "Do you remember how happy we were before?",
+  "Do you believe people can change?",
+  "Did I matter to you, even a little?",
+  "Is it okay to admit mistakes?",
+  "Do you think forgiveness can heal?"
+];
+
+let current = 0;
+const questionEl = document.getElementById("question");
+const progressBar = document.getElementById("progressBar");
+const quizCard = document.querySelector(".quiz-card");
+const finalMessage = document.getElementById("finalMessage");
+
+questionEl.textContent = questions[current];
+
+function next() {
+  current++;
+  progressBar.style.width = (current / questions.length) * 100 + "%";
+
+  if (current < questions.length) {
+    questionEl.textContent = questions[current];
+  } else {
+    quizCard.style.display = "none";
+    finalMessage.classList.remove("hidden");
+  }
+}
+
+function restart() {
+  current = 0;
+  progressBar.style.width = "0%";
+  questionEl.textContent = questions[current];
+  finalMessage.classList.add("hidden");
+  quizCard.style.display = "block";
+}
+
+// Floating hearts and sunflowers
+function createEffect() {
+  const effect = document.createElement('div');
+  const isHeart = Math.random() < 0.7;
+  effect.classList.add(isHeart ? 'heart' : 'sunflower');
+  effect.style.left = Math.random() * 100 + 'vw';
+  effect.style.animationDuration = (3 + Math.random() * 3) + 's';
+  effect.style.fontSize = (12 + Math.random() * 25) + 'px';
+  effect.innerHTML = isHeart ? '❤️' : '🌻';
+  document.body.appendChild(effect);
+
+  setTimeout(() => { effect.remove(); }, 6000);
+}
+
+setInterval(createEffect, 300);
+
+// Popup images
+const popupOverlay = document.getElementById('popupOverlay');
+const popupImg = document.getElementById('popupImg');
+const images = document.querySelectorAll('#photoGrid img');
+let currentImg = 0;
+
+images.forEach((img, index) => {
+  img.addEventListener('click', () => {
+    currentImg = index;
+    showImage(currentImg);
+  });
+});
+
+function showImage(index) {
+  popupImg.src = images[index].src;
+  popupOverlay.style.display = 'flex';
+}
+
+popupOverlay.addEventListener('click', () => {
+  currentImg++;
+  if(currentImg >= images.length){
+    popupOverlay.style.display = 'none';
+  } else {
+    showImage(currentImg);
+  }
+});
+
+// Play background music after first click (browser autoplay fix)
+const bgMusic = document.getElementById('bgMusic');
+document.body.addEventListener('click', () => {
+  if(bgMusic.paused){
+    bgMusic.play();
+  }
+}, { once: true });
+</script>
+
+</body>
+</html>
